@@ -1,4 +1,5 @@
 const icons = {
+  spark:'M10 4Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 1v6m-3-3h6',
   down:'M12 4v15m-6-6 6 6 6-6', arrow:'M5 19 18 6M6 6h12v12',
   panel:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM9 4v16M6 8v.1M6 11v.1',
   split:'M9 4H3v16h6m6-16h6v16h-6M12 2v20',
@@ -39,11 +40,14 @@ let active=0
 const selected=['home','plans']
 function render(){
   const data=profiles[active], key=selected[active]
+  data.ai=['spark','Maru AI · 예시',...(active?
+    ['회의록과 팀 일정을 정리해 줘.','오전 10시 회의 전까지 첫 화면 문구를 확정하세요.','오후 3시 리뷰에는 모바일 시안을 준비하세요.']:
+    ['여행 계획과 지도를 보고 동선을 짜 줘.','금요일에 강릉에 도착하면 안목해변을 걸어보세요.','토요일 아침에는 경포호에서 자전거를 타세요.'])]
   const row=id=>'<button class="row" data-page="'+id+'">'+icon(data[id][0])+data[id][1]+'</button>'
   $('pins').innerHTML=row('plans')+row('calendar')
   $('tabs').innerHTML='<button class="row" data-page="home"><img src="maru.png" alt="">새 탭</button>'+row('read')+row('map')
   document.querySelectorAll('[data-profile]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.profile)===active))
-  document.querySelectorAll('#tabs button,#pins button,.fav button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.page===key))
+  document.querySelectorAll('.ai,#tabs button,#pins button,.fav button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.page===key))
   $('location').textContent=key==='home'?'검색 또는 URL 입력':data[key][1]
   if(key==='home'){
     const now=new Date()
@@ -64,3 +68,25 @@ document.querySelector('aside').addEventListener('click',event=>{
   }
 })
 render()
+
+$('try').addEventListener('click',()=>{
+  selected[active]='ai'
+  render()
+  document.querySelector('.ai').focus({preventScroll:true})
+  $('demo').scrollIntoView({block:'center'})
+})
+const examples=[
+  ['세 숙소 중 해변까지 걸어서 10분 안에 갈 수 있는 곳을 가격순으로 정리해 줘.', '파도 스테이 · 1박 9만 원 · 도보 8분','바다 호텔 · 1박 12만 원 · 도보 3분','솔숲 하우스는 도보 20분이라 제외했어요.'],
+  ['회의록, 일정표, 기획안에서 이번 주에 할 일만 날짜순으로 뽑아 줘.', '수요일 · 첫 화면 문구 확정','목요일 · 모바일 시안 공유','금요일 · 디자인 리뷰와 피드백 정리']
+]
+function example(index){
+  const [prompt,...lines]=examples[index]
+  $('result').replaceChildren(...[prompt,...lines].map(text=>{
+    const p=document.createElement('p')
+    p.textContent=text
+    return p
+  }))
+  document.querySelectorAll('[data-example]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.example)===index))
+}
+document.querySelectorAll('[data-example]').forEach(el=>el.addEventListener('click',()=>example(Number(el.dataset.example))))
+example(0)
